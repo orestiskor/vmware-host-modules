@@ -1995,7 +1995,11 @@ HostIF_InitUptime(void)
 void
 HostIF_CleanupUptime(void)
 {
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 15, 0)
    del_timer_sync(&uptimeState.timer);
+#else
+   timer_delete_sync(&uptimeState.timer);
+#endif
 }
 
 
@@ -3351,7 +3355,7 @@ HostIF_SetFastClockRate(unsigned int rate) // IN: Frequency in Hz.
     * threads running in the monitor on all physical CPUs.
     */
 
-   if (rate > MIN_RATE) {
+   if (false) {
       if (!linuxState.fastClockThread) {
          struct task_struct *rtcTask;
 
