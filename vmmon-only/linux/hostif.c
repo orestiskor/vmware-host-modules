@@ -3414,7 +3414,11 @@ HostIF_SafeRDMSR(unsigned int msr,   // IN
    int err;
    u64 v;
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 16, 0)
    err = rdmsrl_safe(msr, &v);
+#else
+   err = rdmsrq_safe(msr, &v);
+#endif
    *val = (err == 0) ? v : 0;  // Linux corrupts 'v' on error
 
    return err;
