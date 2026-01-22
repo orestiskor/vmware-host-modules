@@ -153,6 +153,7 @@ static Vmx86GetMSRData msrCacheQueryData;
    MSRNUMVT(MSR_VMX_EPT_VPID,             EPT)                                 \
    MSRNUMVT(MSR_VMX_VMFUNC,               VMFunc)                              \
    MSRNUMVT(MSR_VMX_3RD_CTLS,             3rd)                                 \
+   MSRNUMVT(MSR_VMX_EXIT_CTLS2,           Exit2)                               \
    MSRNUMVT2(MSR_VMX_PINBASED_CTLS,       Ctls)                                \
    MSRNUMVT2(MSR_VMX_PROCBASED_CTLS,      Ctls)                                \
    MSRNUMVT2(MSR_VMX_EXIT_CTLS,           Ctls)                                \

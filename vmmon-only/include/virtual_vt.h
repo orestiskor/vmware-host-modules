@@ -38,7 +38,7 @@
  * Virtualized VT support
  */
 
-#define VVT_NUM_MSRS                 (MSR_VMX_VMFUNC - MSR_VMX_BASIC + 1)
+#define VVT_NUM_MSRS                 (MSR_VMX_EXIT_CTLS2 - MSR_VMX_BASIC + 1)
 
 #define VVT_VMCS_ID                  CONST64U(1)
 #define VVT_VMCS_SIZE                ((uint64)(PAGE_SIZE))
@@ -85,6 +85,8 @@
 #define VVT_EXIT_CTLS1               VVT_TRUE_EXIT_CTLS1
 #define VVT_EXIT_CTLS                QWORD(VVT_EXIT_CTLS1,                  \
                                            VVT_EXIT_CTLS0)
+
+#define VVT_EXIT_CTLS2               MSR_VMX_EXIT_CTLS2_REPORT_FRACT_SHSTK
 
 #define VVT_ENTRY_CTLS0              (VT_ENTRY_CTLS_DEFAULT1 |              \
                                       VVT_TRUE_ENTRY_CTLS0)

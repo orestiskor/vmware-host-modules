@@ -19,7 +19,7 @@
 /*
  * vm_idt_x86.h --
  *
- *	Definitions for IDT use in x86/x86-64 ESX and hosted VMware Products.
+ *	Definitions for IDT use in VMware Products which run VMs on x86_64.
  */
 
 #ifndef _VM_IDT_X86_H_
@@ -55,11 +55,14 @@ extern "C" {
 
 #define IDT_NUM_GATES              0x100
 /*
- * The monitor and the vmkernel use gate stub handlers of a single size in
- * their IDTs.  The only exception is the #PF gate (#14) which is twice as
- * long in the monitor IDT, to copy CR2.
+ * The monitor and the vmkernel use gate stub handlers of a constant size in
+ * their respective gate stubs called by IDT entries.  The only exception is
+ * the #PF gate (#14) which is twice as long in the monitor IDT, to copy CR2.
  */
 #define IDT_STUB_SIZE              16
+#define IDT_VMM_STUB_SIZE              16
+#define IDT_VMK_STUB_SIZE              32
+#define IDT_VMK_STUB_SIZE_BITS          5
 
 #define IST_NONE                    0
 /* IST entries for the monitor. */

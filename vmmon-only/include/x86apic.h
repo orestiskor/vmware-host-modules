@@ -274,6 +274,7 @@
 #define IOREDTBL_LAST         0x3f
 
 #define IO_APIC_TIMER_PIN               2
+#define IO_APIC_FDC_PIN                 6
 #define IO_APIC_RTC_PIN                 8
 
 #define IO_APIC_REG0_RES2_MASK          0x00FFFFFF

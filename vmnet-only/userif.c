@@ -547,14 +547,16 @@ VNetCsumAndCopyToUser(const void *src,   // IN: Source
 
 #if COMPAT_LINUX_VERSION_CHECK_LT(5, 10, 0)
    csum = csum_and_copy_to_user(src, dst, len, 0, err);
-#elif LINUX_VERSION_CODE < KERNEL_VERSION(5, 19, 0)
+#elif LINUX_VERSION_CODE < KERNEL_VERSION(5, 19, 0) && !defined(RHEL85_BACKPORTS)
    csum = csum_and_copy_to_user(src, dst, len);
    *err = (csum == 0) ? -EFAULT : 0;
 #else
    csum = csum_partial(src, len, ~0U);
-   if (copy_to_user(dst, src, len))
-      csum = 0;
-   *err = (csum == 0) ? -EFAULT : 0;
+
+   if (copy_to_user(dst, src, len)) {
+      *err = -EFAULT;
+      return 0;
+   }
 #endif
    return csum;
 }

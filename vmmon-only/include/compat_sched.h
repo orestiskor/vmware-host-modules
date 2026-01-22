@@ -87,9 +87,11 @@ static inline _syscall0(int, compat_yield);
 #   define for_each_process(p) for_each_task(p)
 #endif
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 8, 0)
 #ifndef do_each_thread
 #   define do_each_thread(g, t) for_each_task(g) { t = g; do
 #   define while_each_thread(g, t) while (0) }
+#endif
 #endif
 
 

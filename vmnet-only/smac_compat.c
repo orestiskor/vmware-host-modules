@@ -280,7 +280,7 @@ SMACL_ReleaseSpinlock(void **s,             // IN: spinlock
 }
 
 
-#ifdef DBG
+#ifdef VMX86_DEVEL
 /*
  *----------------------------------------------------------------------
  * SMACL_Print --
@@ -382,7 +382,7 @@ SMACL_IsSkbHostBound(struct sk_buff* skb) // IN: packet to process
 }
 
 
-#ifdef DBG
+#ifdef VMX86_DEVEL
 /*
  *----------------------------------------------------------------------
  * SMACL_PrintSkb --

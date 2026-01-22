@@ -75,6 +75,9 @@
 #include "crosspage.h"
 #include "cpu_defs.h"
 
+#include "compat_version.h"
+#include "compat_timer.h"
+
 #include "pgtbl.h"
 #include "versioned_atomic.h"
 
@@ -87,6 +90,13 @@
 #define get_task_state(task) READ_ONCE((task)->__state)
 #else
 #define get_task_state(task) ((task)->state)
+#endif
+
+/* rdmsrl_safe is renamed to rdmsrq_safe in 6.16. */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0)
+#define compat_rdmsrq_safe(msr, p) rdmsrq_safe((msr), (p))
+#else
+#define compat_rdmsrq_safe(msr, p) rdmsrl_safe((msr), (p))
 #endif
 
 /*
@@ -1177,7 +1187,7 @@ HostIF_LookupUserMPN(VMDriver *vm, // IN: VMDriver
    void *uvAddr = VA64ToPtr(uAddr);
    int retval = PAGE_LOCK_SUCCESS;
 
-   *mpn = PgtblVa2MPN((VA)uvAddr);
+   *mpn = UserVa2MPN((VA)uvAddr);
 
    /*
     * On failure, check whether the page is locked.
@@ -1205,7 +1215,7 @@ HostIF_LookupUserMPN(VMDriver *vm, // IN: VMDriver
             volatile int c;
 
             get_user(c, (char *)uvAddr);
-            *mpn = PgtblVa2MPN((VA)uvAddr);
+            *mpn = UserVa2MPN((VA)uvAddr);
             if (*mpn == entryPtr->mpn) {
 #ifdef VMX86_DEBUG
                printk(KERN_DEBUG "Page %p disappeared from %s(%u)... "
@@ -1410,11 +1420,11 @@ HostIF_UnlockPageByMPN(VMDriver *vm, // IN: VMDriver
 
       /*
        * Verify for debugging that VA and MPN make sense.
-       * PgtblVa2MPN() can fail under high memory pressure.
+       * UserVa2MPN() can fail under high memory pressure.
        */
 
       if (va != NULL) {
-         MPN lookupMpn = PgtblVa2MPN((VA)va);
+         MPN lookupMpn = UserVa2MPN((VA)va);
 
          if (lookupMpn != INVALID_MPN && mpn != lookupMpn) {
             Warning("Page lookup fail %#"FMT64"x %016" FMT64 "x %p\n",
@@ -1685,7 +1695,7 @@ HostIF_EstimateLockedPageLimit(const VMDriver* vm,                // IN
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 11, 0) || defined(RHEL85_BACKPORTS)
    lockedPages += global_node_page_state(NR_PAGETABLE);
-#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0)
+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 18, 0)
    lockedPages += global_zone_page_state(NR_PAGETABLE);
 #else
    lockedPages += global_page_state(NR_PAGETABLE);
@@ -1693,7 +1703,7 @@ HostIF_EstimateLockedPageLimit(const VMDriver* vm,                // IN
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 9, 0) || defined(RHEL84_BACKPORTS)
    lockedPages += global_node_page_state_pages(NR_SLAB_UNRECLAIMABLE_B);
-#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 13, 0)
+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 18, 0)
    lockedPages += global_node_page_state(NR_SLAB_UNRECLAIMABLE);
 #else
    lockedPages += global_page_state(NR_SLAB_UNRECLAIMABLE);
@@ -3356,7 +3366,7 @@ HostIF_SetFastClockRate(unsigned int rate) // IN: Frequency in Hz.
     * threads running in the monitor on all physical CPUs.
     */
 
-   if (false) {
+   if (rate > MIN_RATE) {
       if (!linuxState.fastClockThread) {
          struct task_struct *rtcTask;
 
@@ -3415,11 +3425,7 @@ HostIF_SafeRDMSR(unsigned int msr,   // IN
    int err;
    u64 v;
 
-#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 16, 0)
-   err = rdmsrl_safe(msr, &v);
-#else
-   err = rdmsrq_safe(msr, &v);
-#endif
+   err = compat_rdmsrq_safe(msr, &v);
    *val = (err == 0) ? v : 0;  // Linux corrupts 'v' on error
 
    return err;

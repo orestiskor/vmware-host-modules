@@ -85,6 +85,29 @@
 #endif
 
 
+/*
+ * CFI_ADJUST_CFA_OFFSET:
+ *
+ * This is a best-effort attempt to fix the CFI information for inline
+ * assembly functions that modify rsp. Assuming that the current CFI
+ * register is rsp, pushing to the stack adjusts the offset of the CFA from
+ * rsp by 8 bytes.
+ *
+ * However, this may not be true in all cases: despite compiling with
+ * -fomit-frame-pointer, some functions in the kernel still use rbp. A full
+ * fix to this problem is being tracked by VMKC-1186.
+ *
+ * Since this is only a best-effort attempt for now, only emit CFI
+ * directives for kernel code and only if GCC is currently doing so.
+ * Notably, frobos is compiled without `.eh_frame`: see `FROBOS_CC_FLAGS`.
+ */
+#if defined(VMKERNEL) && defined(__GCC_HAVE_DWARF2_CFI_ASM)
+#define CFI_ADJUST_CFA_OFFSET(offset) ".cfi_adjust_cfa_offset " #offset "\n"
+#else
+#define CFI_ADJUST_CFA_OFFSET(_offset)
+#endif
+
+
 /* Checked against the Intel manual and GCC --hpreg */
 static INLINE void
 _Set_GDT(_GETSET_DTR_TYPE *dtr)
@@ -328,8 +351,10 @@ _Get_flags(void)
    uintptr_t result;
 
    __asm__ __volatile__(
-      "pushf"  "\n\t"
-      "pop %0"
+      "pushf\n"
+      CFI_ADJUST_CFA_OFFSET(8)
+      "pop %0\n"
+      CFI_ADJUST_CFA_OFFSET(-8)
       : "=rm" (result)
       :
       : "memory"
@@ -603,8 +628,9 @@ RDPMC(int counter)
 }
 
 
-#if defined(VMM) || defined(VMKERNEL) || defined(FROBOS) || defined (ULM)
-static INLINE uint64
+#if defined(VMM) || defined(GLM) || defined(VMKERNEL) ||        \
+    defined(FROBOS) || defined (ULM)
+static inline uint64
 __XGETBV(int cx)
 {
 #ifdef __GNUC__

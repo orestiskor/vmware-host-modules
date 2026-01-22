@@ -106,7 +106,8 @@ GET_CURRENT_PC(void)
  * fxrstor, on both AMD Opteron and Intel Core CPUs.
  */
 
-#if defined(VMM) || defined(VMKERNEL) || defined(FROBOS) || defined(ULM)
+#if defined(VMM)  || defined(GLM) || defined(VMKERNEL) ||       \
+    defined(FROBOS) || defined(ULM)
 static INLINE void
 FXSAVE_ES1(void *save)
 {
@@ -332,7 +333,8 @@ XRSTORS(const void *load, uint64 mask)
  *  constraints.
  *
  */
-#if (defined(VMM) || defined(VMKERNEL) || defined(FROBOS) || defined(ULM))
+#if (defined(VMM) || defined(GLM) || defined(VMKERNEL) ||       \
+     defined(FROBOS) || defined(ULM))
 static INLINE Bool
 xtest(void)
 {

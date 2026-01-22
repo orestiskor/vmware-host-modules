@@ -162,6 +162,40 @@ PgtblVa2MPN(VA addr)  // IN
 
    return mpn;
 }
+/*
+ *-----------------------------------------------------------------------------
+ *
+ * UserVa2MPN --
+ *
+ *    Walks through the hardware page tables of the current process to try to
+ *    find the page structure associated to a virtual address.
+ *
+ * Results:
+ *    MPN associated with the given virtual address
+ *
+ * Side effects:
+ *    None
+ *
+ *-----------------------------------------------------------------------------
+ */
+
+static INLINE MPN
+UserVa2MPN(VA addr)  // IN
+{
+   struct page *page;
+   int npages;
+   MPN mpn;
+
+   npages = get_user_pages_unlocked(addr, 1, &page, 0);
+   if (npages != 1) {
+      return INVALID_MPN;
+   }
+
+   mpn = page_to_pfn(page);
+   put_page(page);
+
+   return mpn;
+}
 
 #endif /* COMPAT_LINUX_VERSION_CHECK_LT(6, 5, 0) */
 

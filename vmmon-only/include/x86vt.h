@@ -59,7 +59,8 @@
 #define MSR_VMX_TRUE_ENTRY_CTLS        0x00000490
 #define MSR_VMX_VMFUNC                 0x00000491
 #define MSR_VMX_3RD_CTLS               0x00000492
-#define NUM_VMX_MSRS                   (MSR_VMX_3RD_CTLS - MSR_VMX_BASIC + 1)
+#define MSR_VMX_EXIT_CTLS2             0x00000493
+#define NUM_VMX_MSRS                   (MSR_VMX_EXIT_CTLS2 - MSR_VMX_BASIC + 1)
 
 /*
  * An alias to accommodate Intel's naming convention in feature masks.
@@ -140,6 +141,9 @@
 #define MSR_VMX_EPT_VPID_SUP_SHADOW_STK         \
    (CONST64U(1) << MSR_VMX_EPT_VPID_SUP_SHADOW_STK_SHIFT)
 
+#define MSR_VMX_EXIT_CTLS2_REPORT_FRACT_SHSTK \
+   (CONST64U(1) << MSR_VMX_EXIT_CTLS2_REPORT_FRACT_SHSTK_SHIFT)
+
 #define VT_VMCS_STANDARD_TAG           0x00000000
 #define VT_VMCS_SHADOW_TAG             0x80000000
 
@@ -171,10 +175,10 @@
                                   VT_ENCODING_NUM_TYPES *   \
                                   VT_ENCODING_NUM_SIZES)
 /*
- * The highest index of any currently defined field is 30, for
- * SHARED_EPTP.
+ * The highest index of any currently defined field is 34, for
+ * 2ND_VMEXIT_CTL.
  */
-#define VT_ENCODING_MAX_INDEX                  30
+#define VT_ENCODING_MAX_INDEX                  34
 
 /* VMCS ID's for various CPU models. */
 #define  VT_VMCS_ID_VMWARE       1
@@ -189,6 +193,8 @@
 #define  VT_VMCS_ID_SANDYBRIDGE  16
 #define  VT_VMCS_ID_HASWELL      18
 #define  VT_VMCS_ID_TREMONT      19
+#define  VT_VMCS_ID_CWF          21
+#define  VT_VMCS_ID_KVM          300252880
 
 enum {
 #define VMCS_FIELD(_name, _val, ...) VT_VMCS_##_name = _val,
@@ -228,6 +234,10 @@ enum {
 #define VMX_BASIC(_field, _pos, _len)                    \
    VMXCAP(_BASIC, _field, _pos, _len)
 #define VMX_BASIC_CAP_NDA
+/*
+ * Adding a new field may require an update to IntelVT_FindCommonBasic and/or
+ * fields.
+ */
 #define VMX_BASIC_CAP_PUB                                \
    VMX_BASIC(VMCS_ID,                0, 32)              \
    VMX_BASIC(VMCS_SIZE,             32, 13)              \
@@ -341,7 +351,7 @@ enum {
  * Tertiary Processor-Based VM-Execution Controls
  */
 #define VMX_CPU3(_field, _pos)                           \
-   VMXCTL(_PROCBASED_CTLS3, _field, _pos)
+   VMXCAP(_PROCBASED_CTLS3, _field, _pos, 1)
 #define VMX_PROCBASED_CTLS3_CAP_NDA
 #define VMX_PROCBASED_CTLS3_CAP_PUB                      \
    VMX_CPU3(LOADIWKEY,           0)                      \
@@ -349,7 +359,12 @@ enum {
    VMX_CPU3(PAGING_WRITE,        2)                      \
    VMX_CPU3(GUEST_PAGING_VERIF,  3)                      \
    VMX_CPU3(IPI_VIRTUALIZATION,  4)                      \
+   VMX_CPU3(EPT_GPA_SHARED_BIT,  5)                      \
+   VMX_CPU3(MSRLIST,             6)                      \
    VMX_CPU3(VIRT_SPEC_CTRL,      7)                      \
+   VMX_CPU3(VIRT_APIC_TIMER,     8)                      \
+   VMX_CPU3(PBNDKB,              9)                      \
+   VMX_CPU3(PEBS2GPA,           12)                      \
 
 #define VMX_PROCBASED_CTLS3_CAP                          \
         VMX_PROCBASED_CTLS3_CAP_NDA                      \
@@ -378,11 +393,26 @@ enum {
    VMX_EXIT(CLEAR_LBR,           26)                     \
    VMX_EXIT(CLEAR_UINV,          27)                     \
    VMX_EXIT(LOAD_CET,            28)                     \
-   VMX_EXIT(LOAD_PKRS,           29)
+   VMX_EXIT(LOAD_PKRS,           29)                     \
+   VMX_EXIT(SAVE_PGC,            30)                     \
+   VMX_EXIT(USE_2ND,             31)
 
 #define VMX_EXIT_CTLS_CAP                                \
         VMX_EXIT_CTLS_CAP_NDA                            \
         VMX_EXIT_CTLS_CAP_PUB
+
+/*
+ * Secondary VM-Exit Controls
+ */
+#define VMX_EXIT2(_field, _pos)                          \
+   VMXCAP(_EXIT_CTLS2, _field, _pos, 1)
+#define VMX_EXIT_CTLS2_CAP_NDA
+#define VMX_EXIT_CTLS2_CAP_PUB                           \
+   VMX_EXIT2(REPORT_FRACT_SHSTK,  3)
+
+#define VMX_EXIT_CTLS2_CAP                               \
+        VMX_EXIT_CTLS2_CAP_NDA                           \
+        VMX_EXIT_CTLS2_CAP_PUB
 
 /*
  * VM-Entry Controls
@@ -495,12 +525,13 @@ enum {
 enum {
 #define VMXCAP(_msrName, _field, _pos, _len)                              \
    MSR_VMX ## _msrName ## _ ## _field ## _SHIFT = (_pos),                 \
-   MSR_VMX ## _msrName ## _ ## _field ## _MASK  = (int)MASK64(_len),      \
+   MSR_VMX ## _msrName ## _ ## _field ## _MASK  = (unsigned)MASK64(_len), \
 
    VMX_BASIC_CAP
    VMX_MISC_CAP
    VMX_VMCS_ENUM_CAP
    VMX_EPT_VPID_CAP
+   VMX_EXIT_CTLS2_CAP
 
 #undef VMXCAP
 };
@@ -514,6 +545,7 @@ enum {
 #define _PROCBASED_CTLS2      VT_VMCS_2ND_VMEXEC_CTL_
 #define _PROCBASED_CTLS3      VT_VMCS_3RD_VMEXEC_CTL_
 #define _EXIT_CTLS            VT_VMCS_VMEXIT_CTL_
+#define _EXIT_CTLS2           VT_VMCS_VMEXIT_CTL2_
 #define _ENTRY_CTLS           VT_VMCS_VMENTRY_CTL_
 
 #define VMXREQUIRE(_msrName, _field, _pos, _len)                      \
@@ -525,6 +557,7 @@ enum {
    VMX_PINBASED_CTLS_CAP
    VMX_PROCBASED_CTLS_CAP
    VMX_EXIT_CTLS_CAP
+   VMX_EXIT_CTLS2_CAP
    VMX_ENTRY_CTLS_CAP
    VMX_PROCBASED_CTLS2_CAP
    VMX_PROCBASED_CTLS3_CAP
@@ -534,7 +567,9 @@ enum {
 #undef VMXREQUIRE
 
 #undef _ENTRY_CTLS
+#undef _EXIT_CTLS2
 #undef _EXIT_CTLS
+#undef _PROCBASED_CTLS3
 #undef _PROCBASED_CTLS2
 #undef _PROCBASED_CTLS
 #undef _PINBASED_CTLS
@@ -767,6 +802,8 @@ enum {
     VT_VMCS_2ND_VMEXEC_CTL_XSAVES                    | \
     VT_VMCS_2ND_VMEXEC_CTL_UNRESTRICTED)
 
+#define VT_DEFAULT_PROCBASED_CTLS3                   0
+
 #define VT_REQUIRED_EXIT_CTLS                          \
    (VT_EXIT_CTLS_DEFAULT1                            | \
     VT_VMCS_VMEXIT_CTL_LOAD_EFER                     | \
@@ -938,7 +975,7 @@ typedef struct VTMSREntry {
 
 typedef uint64 VTConfig[NUM_VMX_MSRS];
 
-typedef uint32 VTVMCSFieldBitmap[VT_ENCODING_NUM_SIZES][VT_ENCODING_NUM_TYPES];
+typedef uint64 VTVMCSFieldBitmap[VT_ENCODING_NUM_SIZES][VT_ENCODING_NUM_TYPES];
 
 /*
  *----------------------------------------------------------------------
@@ -1168,8 +1205,8 @@ VT_PasidTransSupportedFromFeatures(uint64 secondary)
 
 #if !defined(VM_ARM_64) /* PR 2822467 */ &&                     \
     (defined(DECODER) || defined(FROBOS) || defined(ULM) ||     \
-     defined(VMKBOOT) || defined(VMKERNEL) || defined(VMM) ||   \
-     defined(VMMON)) /* { */
+     defined(VMKBOOT) || defined(VMKERNEL) ||                   \
+     defined(VMM) || defined(GLM) || defined(VMMON)) /* { */
 /*
  *----------------------------------------------------------------------
  *
@@ -1217,7 +1254,7 @@ VT_SupportedCPU(void)
 
 #endif /* } !defined(USERLEVEL) */
 
-#if !defined(VMM) /* { */
+#if !defined(VMM) && !defined(GLM) /* { */
 #ifdef VM_X86_ANY
 /*
  *----------------------------------------------------------------------

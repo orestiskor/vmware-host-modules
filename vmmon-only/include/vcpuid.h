@@ -54,6 +54,8 @@ typedef uint32 Vcpuid;                 // VCPU number
 #define MAX_CORES_PER_SOCKET  256
 #define MAX_VCPU_SOCKETS      128
 
+#if defined VM_X86_ANY
+
 /*
  * There are several properties of the VM which change at the 128 VCPU
  * boundary.  EFI firmware, x2APIC, and IOMMU are required among others.
@@ -61,7 +63,19 @@ typedef uint32 Vcpuid;                 // VCPU number
 #define MAX_SMALL_VM_VCPUS 128
 
 /* Supported limit. */
-#define MAX_SUPPORTED_VCPUS   768
+#define MAX_SUPPORTED_VCPUS   960
+
+#elif defined VM_ARM_64
+
+/*
+ * But there is not yet a concept of monster VM for Arm.
+ */
+#define MAX_SMALL_VM_VCPUS MAX_VCPUS
+
+/* Supported limit. */
+#define MAX_SUPPORTED_VCPUS   504 // PR 3419095
+
+#endif
 
 #if defined __cplusplus
 } // extern "C"

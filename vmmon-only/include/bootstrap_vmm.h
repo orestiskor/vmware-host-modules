@@ -61,6 +61,6 @@ typedef struct BSVMM_HostParams {
    BSVMM_GDTInit    gdtInit;
 } BSVMM_HostParams;
 
-BSVMM_HostParams* BSVMM_Validate(void *buf, uint32 nbytes);
+BSVMM_HostParams *BSVMM_Validate(void *buf, uint32 nbytes);
 
 #endif

@@ -35,11 +35,12 @@
 
 #include "compat_version.h"
 #include "compat_module.h"
+#include "compat_timer.h"
 
 #include "usercalldefs.h"
 
-#if LINUX_VERSION_CODE < KERNEL_VERSION(3, 10, 0)
-#error Linux kernels before 3.10 are not supported
+#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 18, 0)
+#error Linux kernels before 4.18 are not supported
 #endif
 
 #include <asm/io.h>
@@ -311,13 +312,7 @@ LinuxDriverInit(void)
    Log("Module %s: registered as misc device\n", vmmon_miscdev.name);
 
    HostIF_InitUptime();
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 15, 0) && !defined(timer_setup)
-   init_timer(&tscTimer);
-   tscTimer.function = (void *)LinuxDriverEstimateTSCkHzDeferred;
-   tscTimer.data = (unsigned long)&tscTimer;
-#else
    timer_setup(&tscTimer, LinuxDriverEstimateTSCkHzDeferred, 0);
-#endif
    LinuxDriverInitTSCkHz();
    Vmx86_InitIDList();
 

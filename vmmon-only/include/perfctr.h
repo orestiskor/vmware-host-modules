@@ -37,19 +37,6 @@
 #include "perfctr_arch.h"
 
 #define PERF_EVENT_NAME_LEN                      64
-/*
- * nmiNo      -- vmm peer is not attempting to do nmi profiling this run.
- * nmiYes     -- vmm peer is doing nmi profiling and nmis are currently enabled.
- * nmiStopped -- vmm peer is doing nmi profiling, but nmis are temporarily
- *               disabled for safety reasons.
- */
-typedef enum {nmiNo = 0, nmiYes, nmiStopped} NMIStatus;
-typedef struct NMIShared { /* shared with vmx and vmkernel */
-   NMIStatus vmmStatus;
-   int32     nmiErrorCode;
-   int64     nmiErrorData;
-   NMI_SHARED_ARCH_FIELDS
-} NMIShared;
 
 /*
  * CrossProf: structures for unified profiling of vmm, vmx, and

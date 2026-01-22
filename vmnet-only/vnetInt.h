@@ -47,7 +47,10 @@
 #define LOG(level, args)
 #endif
 
+/* For Kernel >=6.11 and Redhat 9(Backported Kernel) MAX is defined minmax.h */
+#ifndef MAX
 #define MAX(_a, _b)   (((_a) > (_b)) ? (_a) : (_b))
+#endif
 
 /*
  * Ethernet

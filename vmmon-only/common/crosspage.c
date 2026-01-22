@@ -50,7 +50,7 @@
 #   include "driver-config.h"
 #   if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0) || defined(RHEL85_BACKPORTS)
 #      include <linux/objtool.h>
-#   elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 6, 0)
+#   elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 18, 0)
 #      include <linux/frame.h>
 #   endif
 #endif
@@ -76,6 +76,7 @@
 
 #define EXPORTED_ASM_SYMBOL(fn) ".global " ASM_PREFIX #fn "\n"   \
                                 ASM_PREFIX #fn ":\n"
+#define ENDBR ".byte 0xf3, 0x0f, 0x1e, 0xfa\n"
 #ifndef ASM_ENDBR
 #define ASM_ENDBR
 #endif
@@ -302,7 +303,7 @@ CrossPage_CodePage(void)
 
    ".p2align 4\n"
    EXPORTED_ASM_SYMBOL(SwitchDBHandler)
-   ASM_ENDBR
+   ENDBR
    "pushq        %%rax\n"
    "call         SwitchExcGetCrossPageData\n"
    "addq         %[wsExceptionDB], %%rax\n"
@@ -341,7 +342,7 @@ CrossPage_CodePage(void)
 
    ".p2align 4\n"
    EXPORTED_ASM_SYMBOL(SwitchUDHandler)
-   ASM_ENDBR
+   ENDBR
    "pushq        %%rax\n"
    "pushq        %%rbx\n"
    "pushq        %%rcx\n"
@@ -410,7 +411,7 @@ CrossPage_CodePage(void)
 
    ".p2align 4\n"
    EXPORTED_ASM_SYMBOL(SwitchNMIHandler)
-   ASM_ENDBR
+   ENDBR
    "pushq        %%rax\n"
    "call         SwitchExcGetCrossPageData\n"
    "addq         %[wsExceptionNMI], %%rax\n"
@@ -446,7 +447,7 @@ CrossPage_CodePage(void)
 
    ".p2align 4\n"
    EXPORTED_ASM_SYMBOL(SwitchMCEHandler)
-   ASM_ENDBR
+   ENDBR
    "pushq        %%rax\n"
    "call         SwitchExcGetCrossPageData\n"
    "addq         %[wsExceptionMC], %%rax\n"
@@ -567,7 +568,7 @@ CrossPage_CodePage(void)
 
    ".p2align 4\n"
    EXPORTED_ASM_SYMBOL(VmmToHost)
-   ASM_ENDBR
+   ENDBR
    "movq            %c[VMMCROSSPAGE] + %c[crosspageDataLA], %%rcx\n"
    /* Create an lret frame on the monitor stack. */
    "pushq           (%%rsp)\n"

@@ -31,7 +31,6 @@
  *          -restores the IDT,CR0,CR2,CR4 and EFLAGS
  *
  *      This file is pretty much independent of the host OS.
- *
  */
 
 #ifdef __linux__

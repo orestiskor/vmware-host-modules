@@ -32,6 +32,21 @@
 
 
 /*
+ * p*d_leaf replaced p*d_large in 6.9.
+ */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 9, 0)
+#   define compat_pgd_leaf(pgd)     pgd_leaf(pgd)
+#   define compat_pmd_leaf(pmd)     pmd_leaf(pmd)
+#   define compat_pud_leaf(pud)     pud_leaf(pud)
+#   define compat_p4d_leaf(p4d)     p4d_leaf(p4d)
+#else
+#   define compat_pgd_leaf(pgd)     pgd_large(pgd)
+#   define compat_pmd_leaf(pmd)     pmd_large(pmd)
+#   define compat_pud_leaf(pud)     pud_large(pud)
+#   define compat_p4d_leaf(p4d)     p4d_large(p4d)
+#endif
+
+/*
  * p4d level appeared in 4.12.
  */
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 12, 0)

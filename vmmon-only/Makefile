@@ -67,6 +67,7 @@ GREP = /bin/grep
 vm_check_gcc = $(shell if $(CC) $(1) -S -o /dev/null -xc /dev/null \
         > /dev/null 2>&1; then echo "$(1)"; else echo "$(2)"; fi)
 vm_check_file = $(shell if test -f $(1); then echo "yes"; else echo "no"; fi)
+vm_check_dir  = $(shell if test -d $(1); then echo "yes"; else echo "no"; fi)
 
 ifndef VM_KBUILD
 VM_KBUILD := no
@@ -108,6 +109,8 @@ DIRVAR := SUBDIRS
 else
 DIRVAR := M
 endif
+
+VMW_CFLAGS := $(call check_func,linux/timer.h,"int timer_delete_sync",TIMER_DELETE_SYNC_MISSING)
 
 #
 # Define a setup target that gets built before the actual driver.

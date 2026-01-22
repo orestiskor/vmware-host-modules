@@ -255,7 +255,7 @@ VersionedAtomic_BeginWrite(VersionedAtomic *versions) // IN
     * VersionedAtomic assumes single-writer, so reads are always local and
     * ONLY writes need to be synchronized with other threads.
     */
-#if !defined VMM
+#if !defined VMM && !defined GLM
    /*
     * Atomic_Write32() below requires the address to be naturally aligned, but
     * currently only checks that condition when VMM is defined (tracked by

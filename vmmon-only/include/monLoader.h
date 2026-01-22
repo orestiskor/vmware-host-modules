@@ -118,9 +118,16 @@
 #ifndef _MON_LOADER
 #define _MON_LOADER
 
+#if defined VMKERNEL && !defined VMK_HAS_VMM
+#error "VMK code should only include this file when the VMK supports the VMM!"
+#endif
+
 #include "vm_basic_types.h"
 #include "vm_pagetable.h"
 #include "vcpuid.h"   /* Vcpuid */
+#ifdef VMX86_SERVER
+#include "overheadmem_defs.h"
+#endif
 
 #if defined VM_X86_64
 #include "x86paging_64.h"
@@ -214,7 +221,7 @@ typedef struct {
       uint64 offset; /* offset within the blob, in bytes. */
       uint64 size;   /* size of content, in bytes. */
    } blobSrc;
-   uint64               bspOnly;           /* Process only on BSP. */
+   Bool                 bspOnly;           /* Process only on BSP. */
    uint64               subIndex;          /* Region ID for ML_CONTENT_COPY. */
 } MonLoaderEntry;
 
@@ -245,7 +252,12 @@ typedef struct MonLoaderHeader {
 struct MonLoaderEnvContext;
 
 /* Callout prototypes */
+#ifdef VMX86_SERVER
+MPN  MonLoaderCallout_AllocMPN(struct MonLoaderEnvContext *, Vcpuid,
+                               OvhdMemSource);
+#else
 MPN  MonLoaderCallout_AllocMPN(struct MonLoaderEnvContext *, Vcpuid);
+#endif
 void MonLoaderCallout_CleanUp(struct MonLoaderEnvContext *);
 Bool MonLoaderCallout_CopyFromBlob(struct MonLoaderEnvContext *, uint64,
                                    size_t, MPN, Vcpuid);

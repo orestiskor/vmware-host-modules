@@ -72,6 +72,7 @@
 #define LM_MAKE_L2E(_pfn, _avail, _flags) LM_MAKE_PTE(_pfn, _avail, _flags)
 #define LM_MAKE_L1E(_pfn, _avail, _flags) LM_MAKE_PTE(_pfn, _avail, _flags)
 
+#define NPT_PTE_SSS_LEAF(npte)     (PTE_NOEXECUTE(npte) && !PTE_USER(npte))
 
 /*
  *----------------------------------------------------------------------
@@ -197,8 +198,10 @@ NPTEIsValid(VM_PAE_PTE npte, PT_Level level, Bool nxOn, unsigned depth,
  * x86-64 architecture allows 57 bits of virtual address space if 5-level
  * paging is enabled.
  */
-#define VA64_L5_IMPL_BITS          57
-#define VA64_L5_IMPL_MASK          ((CONST64U(1) << VA64_L5_IMPL_BITS) - 1)
+#define VA64_L5_IMPL_BITS            57
+#define VA64_L5_IMPL_MASK            ((CONST64U(1) << VA64_L5_IMPL_BITS) - 1)
+#define VA64_L5_CANONICAL_MASK       ~((CONST64U(1) << (VA64_L5_IMPL_BITS - 1)) - 1)
+#define VA64_L5_CANONICAL_HOLE_START (CONST64U(1) << (VA64_L5_IMPL_BITS - 1))
 
 static INLINE Bool
 x86IsCanonicalC(VA64 va)

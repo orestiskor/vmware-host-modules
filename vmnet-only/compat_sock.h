@@ -28,6 +28,8 @@ static inline wait_queue_head_t *sk_sleep(struct sock *sk)
 {
     return sk->sk_sleep;
 }
+#else
+#define compat_sock_net(sk)            sock_net(sk)
 #endif
 
 

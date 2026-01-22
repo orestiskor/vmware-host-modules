@@ -24,6 +24,7 @@
  *    by the host (vmmon/VMKernel) to create the VMM context.
  */
 
+#if !defined VMKERNEL || defined VMK_HAS_VMM
 #include "vm_basic_types.h"
 #include "vm_basic_defs.h"
 #include "bootstrap_vmm.h"
@@ -52,3 +53,4 @@ BSVMM_Validate(void *buf, uint32 nbytes)
    }
    return bsParams;
 }
+#endif

@@ -143,7 +143,9 @@ static inline int compat_unregister_netdevice_notifier(struct notifier_block *nb
 #   define compat_flush_scheduled_work(work) flush_scheduled_work()
 #endif
 
+#define compat_multiqueue_allowed(dev) pci_msi_enabled()
 
+#define compat_vlan_get_protocol(skb) vlan_get_protocol(skb)
 
 /*
  * For kernel versions older than 2.6.29, where pci_msi_enabled is not

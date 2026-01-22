@@ -46,7 +46,7 @@
     defined VMSS2CORE || defined FROBOS || defined DIS16
 #   include <stdio.h>   /* libc snprintf */
 #   define VCS_SNPRINTF
-#elif defined VMM || defined VMKERNEL
+#elif defined VMM || defined GLM || defined VMKERNEL
 #   include "vm_libc.h" /* vmcore snprintf */
 #   define VCS_SNPRINTF
 #endif

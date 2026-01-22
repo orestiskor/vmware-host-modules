@@ -103,6 +103,34 @@ IsGoodMPNOrMemref(MPN mpn)
 }
 
 
+/*
+ *----------------------------------------------------------------------
+ *
+ * IsCorruptedMPN --
+ *
+ *      Is the given MPN corrupted?
+ *
+ * Results:
+ *      Return TRUE if "mpn" is corrupted.
+ *
+ * Side effects:
+ *      None.
+ *
+ *----------------------------------------------------------------------
+ */
+
+static INLINE Bool
+IsCorruptedMPN(MPN mpn)
+{
+   return mpn == ECC_CORRUPTED_MPN;
+}
+
+static INLINE Bool
+IsGoodOrCorruptedMPNOrMemref(MPN mpn)
+{
+   return IsGoodMPN(mpn) || IsCorruptedMPN(mpn) || mpn == MEMREF_MPN;
+}
+
 #if defined __cplusplus
 } // extern "C"
 #endif
