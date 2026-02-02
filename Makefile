@@ -18,7 +18,7 @@ subdirs: retiredcheck $(SUBDIRS)
 FORCE:
 
 $(SUBDIRS):
-	$(MAKE) -C $@ $(MAKECMDGOALS)
+	$(MAKE) -C $@ KVERSION=$(KVERSION) $(MAKECMDGOALS)
 
 gitcheck:
 	@git status >/dev/null 2>&1 \
