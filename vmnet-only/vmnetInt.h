@@ -51,7 +51,6 @@
 #   define dev_unlock_list()  read_unlock(&dev_base_lock)
 #endif
 
-
 extern struct proto vmnet_proto;
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 2, 0) || defined(sk_net_refcnt)
 #   define compat_sk_alloc(_bri, _pri) sk_alloc(&init_net, \

@@ -20,8 +20,9 @@
 
 INCLUDE := -I$(SRCROOT)
 
-EXTRA_CFLAGS := $(CC_OPTS) $(INCLUDE)
-EXTRA_CFLAGS += $(call vm_check_build, $(SRCROOT)/netif_trans_update.c,-DVMW_NETIF_TRANS_UPDATE, )
+EXTRA_CFLAGS := $(CC_OPTS) $(INCLUDE) $(VMW_CFLAGS)
+
+ccflags-y += $(EXTRA_CFLAGS)
 
 obj-m += $(DRIVER).o
 

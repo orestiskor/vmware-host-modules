@@ -330,8 +330,10 @@ static INLINE void
 _Set_flags(uintptr_t f)
 {
    __asm__ __volatile__(
-      "push %0" "\n\t"
-      "popf"
+      "push %0\n"
+      CFI_ADJUST_CFA_OFFSET(8)
+      "popf\n"
+      CFI_ADJUST_CFA_OFFSET(-8)
       :
       : "g" (f)
       : "memory", "cc"
