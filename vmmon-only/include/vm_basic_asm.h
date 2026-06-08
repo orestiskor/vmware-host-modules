@@ -1,5 +1,5 @@
 /*********************************************************
- * Copyright (c) 2003-2025 Broadcom. All Rights Reserved.
+ * Copyright (c) 2003-2026 Broadcom. All Rights Reserved.
  * The term "Broadcom" refers to Broadcom Inc. and/or its subsidiaries.
  *
  * This program is free software; you can redistribute it and/or modify it
@@ -92,18 +92,22 @@ extern "C" {
  * mssb32_0    MSB set (uint32)            0..31    -1
  * lssb64_0    LSB set (uint64)            0..63    -1
  * mssb64_0    MSB set (uint64)            0..63    -1
+ * lssb128_0   LSB set (uint128)           0..127   -1
+ * mssb128_0   MSB set (uint128)           0..127   -1
  * lssbPtr_0   LSB set (uintptr_t;32-bit)  0..31    -1
  * lssbPtr_0   LSB set (uintptr_t;64-bit)  0..63    -1
  * mssbPtr_0   MSB set (uintptr_t;32-bit)  0..31    -1
  * mssbPtr_0   MSB set (uintptr_t;64-bit)  0..63    -1
- * lssbPtr     LSB set (uintptr_t;32-bit)  1..32    0
- * lssbPtr     LSB set (uintptr_t;64-bit)  1..64    0
- * mssbPtr     MSB set (uintptr_t;32-bit)  1..32    0
- * mssbPtr     MSB set (uintptr_t;64-bit)  1..64    0
  * lssb32      LSB set (uint32)            1..32    0
  * mssb32      MSB set (uint32)            1..32    0
  * lssb64      LSB set (uint64)            1..64    0
  * mssb64      MSB set (uint64)            1..64    0
+ * lssb128     LSB set (uint128)           1..128   0
+ * mssb128     MSB set (uint128)           1..128   0
+ * lssbPtr     LSB set (uintptr_t;32-bit)  1..32    0
+ * lssbPtr     LSB set (uintptr_t;64-bit)  1..64    0
+ * mssbPtr     MSB set (uintptr_t;32-bit)  1..32    0
+ * mssbPtr     MSB set (uintptr_t;64-bit)  1..64    0
  */
 
 #if defined(_MSC_VER) && !defined(__clang__) // Clang defines _MSC_VER on Windows
@@ -332,6 +336,38 @@ mssb64_0(const uint64 value)
    }
 }
 
+#ifdef VM_HAS_INT128
+
+static INLINE int
+lssb128_0(const uint128 value)
+{
+   int bit = lssb64_0((uint64)value);
+   if (bit == -1) {
+      bit = lssb64_0((uint64)(value >> 64));
+      if (bit != -1) {
+         bit += 64;
+      }
+   }
+   return bit;
+}
+
+
+static INLINE int
+mssb128_0(const uint128 value)
+{
+   int bit = mssb64_0((uint64)(value >> 64));
+   if (bit != -1) {
+      bit += 64;
+   } else {
+      bit = mssb64_0((uint64)value);
+   }
+
+   return bit;
+}
+
+#endif // VM_HAS_INT128
+
+
 #ifdef USE_ARCH_X86_CUSTOM
 #undef USE_ARCH_X86_CUSTOM
 #endif
@@ -393,6 +429,24 @@ mssb64(const uint64 value)
 {
    return (unsigned)mssb64_0(value) + 1;
 }
+
+
+#ifdef VM_HAS_INT128
+
+static INLINE unsigned
+lssb128(const uint128 value)
+{
+   return (unsigned)lssb128_0(value) + 1;
+}
+
+static INLINE unsigned
+mssb128(const uint128 value)
+{
+   return (unsigned)mssb128_0(value) + 1;
+}
+
+#endif // VM_HAS_INT128
+
 
 
 /*
@@ -827,19 +881,25 @@ RDTSC(void)
 static INLINE void
 SetBit32(uint32 *var, unsigned index)
 {
-   *var |= 1 << index;
+   *var |= 1u << index;
 }
 
 static INLINE void
 ClearBit32(uint32 *var, unsigned index)
 {
-   *var &= ~(1 << index);
+   *var &= ~(1u << index);
 }
 
 static INLINE void
 ToggleBit32(uint32 *var, unsigned index)
 {
-   *var ^= 1 << index;
+   *var ^= 1u << index;
+}
+
+static INLINE Bool
+TestBit32(const uint32 *var, unsigned index)
+{
+   return (*var & (1u << index)) != 0;
 }
 
 static INLINE void
@@ -861,16 +921,38 @@ ToggleBit64(uint64 *var, unsigned index)
 }
 
 static INLINE Bool
-TestBit32(const uint32 *var, unsigned index)
-{
-   return (*var & (1 << index)) != 0;
-}
-
-static INLINE Bool
 TestBit64(const uint64 *var, unsigned index)
 {
    return (*var & (CONST64U(1) << index)) != 0;
 }
+
+#ifdef VM_HAS_INT128
+
+static INLINE void
+SetBit128(uint128 *var, unsigned index)
+{
+   *var |= ((uint128)1) << index;
+}
+
+static INLINE void
+ClearBit128(uint128 *var, unsigned index)
+{
+   *var &= ~((uint128)1 << index);
+}
+
+static INLINE Bool
+TestBit128(const uint128 *var, unsigned index)
+{
+   return (*var & ((uint128)1 << index)) != 0;
+}
+
+static INLINE void
+ToggleBit128(uint128 *var, unsigned index)
+{
+   *var ^= ((uint128)1 << index);
+}
+
+#endif // VM_HAS_INT128
 
 /*
  *-----------------------------------------------------------------------------
@@ -1003,7 +1085,7 @@ RoundDownPow2_32(uint32 value)
 {
    if ((value & (value - 1)) == 0) {
       /*
-       * Already a power of two.
+       * Already zero or a power of two.
        */
       return value;
    }

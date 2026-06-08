@@ -444,6 +444,11 @@ void WarningThrottled(uint32 *count, const char *fmt, ...) PRINTF_DECL(2, 3);
       assertions                     \
    }
 
+// Verify at compile-time that a type is a certain size
+#define ASSERT_CONST_SIZE(X, C) ASSERT_ON_COMPILE(sizeof(X) == (C))
+// Verify at compile-time that two items have the same size (types, vars, etc).
+#define ASSERT_SAME_SIZE(X, Y)  ASSERT_ON_COMPILE(sizeof(X) == sizeof(Y))
+
 /*
  * Avoid generating extra code due to asserts which are required by
  * Clang static analyzer, e.g. right before a statement would fail, using

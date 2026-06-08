@@ -31,6 +31,10 @@
 #define INCLUDE_ALLOW_VMMON
 #include "includeCheck.h"
 
+#if !defined(VMX86_SERVER) && (defined(VMM) || defined(GLM))
+#include "addrlayout.h"
+#endif
+
 #include "cpu_types.h"
 #include "ptsc.h"
 #include "vcpuid.h"

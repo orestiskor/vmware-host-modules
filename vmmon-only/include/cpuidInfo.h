@@ -1537,6 +1537,38 @@ CpuidInfo_UArchIsLunarLake(const CpuidInfo *info)
    return CPUID_UARCH_IS_LUNARLAKE(CpuidInfo_Version(info));
 }
 
+/*
+ *----------------------------------------------------------------------
+ *
+ * CpuidInfo_ModelIsPantherLake --
+ *
+ *      Returns TRUE if the info passed in is Panther Lake model.
+ *      Does not check vendor.
+ *
+ *----------------------------------------------------------------------
+ */
+static INLINE Bool
+CpuidInfo_ModelIsPantherLake(const CpuidInfo *info)
+{
+   return CPUID_MODEL_IS_PANTHERLAKE(CpuidInfo_Version(info));
+}
+
+/*
+ *----------------------------------------------------------------------
+ *
+ * CpuidInfo_UArchIsPantherLake --
+ *
+ *      Returns TRUE if the info passed in is Panther Lake architecture.
+ *      Does not check vendor.
+ *
+ *----------------------------------------------------------------------
+ */
+static INLINE Bool
+CpuidInfo_UArchIsPantherLake(const CpuidInfo *info)
+{
+   return CPUID_UARCH_IS_PANTHERLAKE(CpuidInfo_Version(info));
+}
+
  /*
   *----------------------------------------------------------------------
   *
@@ -1822,6 +1854,12 @@ static INLINE Bool
 CpuidInfo_ModelIsZen5(const CpuidInfo *info)
 {
    return CPUID_MODEL_IS_ZEN5(CpuidInfo_Version(info));
+}
+
+static INLINE Bool
+CpuidInfo_ModelIsZen6(const CpuidInfo *info)
+{
+   return CPUID_MODEL_IS_ZEN6(CpuidInfo_Version(info));
 }
 
 static INLINE Bool
